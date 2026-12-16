@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mi Café | Menú</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    
+    :root {
+      --rosa: #fbd3e6;
+      --rosa-fuerte: #ee6fae;
+      --rosa-suave: #fde4f0;
+      --azul: #9fd2f3;
+      --fondo: #fbc3de;
+      --texto: #b83a82;
+      --gingham: rgba(247,168,207,.6);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      font-family: "Fredoka", "Nunito", "Trebuchet MS", sans-serif;
+      background-color: var(--rosa);
+      background-image: radial-gradient(#fff 28%, transparent 30%);
+      background-size: 36px 36px;
+    }
+
+    .sign {
+      position: relative;
+      width: 100%;
+      width: min(100%, 520px, calc((100dvh - 24px) * 736 / 1035));
+      aspect-ratio: 736 / 1035;
+      container-type: inline-size;
+    }
+
+    .poste, .travesano {
+      position: absolute;
+      background-color: #fff;
+      background-image:
+        linear-gradient(90deg, var(--gingham) 50%, transparent 50%),
+        linear-gradient(var(--gingham) 50%, transparent 50%);
+      background-size: 16px 16px;
+      border: 3px solid #fff;
+      box-shadow: 0 0 0 2px #f7a8cf, 0 3px 8px rgba(238,111,174,.35);
+    }
+    .poste { top: 4%; bottom: 1.5%; width: 8.5%; }
+    .poste.izq { left: 3%; }
+    .poste.der { right: 4%; }
+    .travesano { left: 3%; right: 4%; height: 6%; }
+    .travesano.arriba { top: 4%; }
+    .travesano.abajo { top: 82%; }
+
+    .board {
+      position: absolute;
+      left: 11.5%; right: 12%;
+      top: 9.7%; bottom: 17.5%;
+      background-color: #fff2f8;
+      background-image: radial-gradient(rgba(247,168,207,.3) 20%, transparent 22%);
+      background-size: 22px 22px;
+      box-shadow: inset 0 0 0 3px #fff, inset 0 0 22px rgba(238,111,174,.35);
+      color: #a42f74;
+      text-shadow: none;
+      overflow: hidden;
+    }
+
+    .vista { display: none; position: absolute; inset: 0; padding: 4% 6%; }
+    .vista.activa { display: block; }
+
+    .titulo {
+      position: relative;
+      padding: 1% 0 0 2%;
+      font-size: clamp(1.1rem, 7.4cqw, 2.4rem);
+      font-weight: 400;
+      line-height: 1.15;
+    }
+    .linea {
+      height: 10px;
+      width: 78%;
+      margin: 3% 0 7% 2%;
+      background: repeating-linear-gradient(90deg, var(--rosa-fuerte) 0 6px, #fff 6px 12px);
+      border: 2px solid #fff;
+      border-radius: 99px;
+    }
+
+    .menu { list-style: none; padding-left: 6%; }
+    .menu li { margin-bottom: 4.5%; }
+    .menu a {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4%;
+      color: #a42f74;
+      text-decoration: none;
+      font-size: clamp(1rem, 7cqw, 2.3rem);
+      line-height: 1.2;
+      padding: .12em .8em .12em .55em;
+      background: linear-gradient(#fff, #ffd9ec);
+      border: 2px solid #fff;
+      border-radius: 99px;
+      box-shadow: 0 3px 0 #f19cc6, 0 5px 8px rgba(238,111,174,.3);
+      transition: transform .15s, color .15s;
+    }
+    .menu a::before {
+      content: "♡";
+      color: var(--rosa-fuerte);
+      font-size: .9em;
+    }
+    .menu a:hover, .menu a:focus-visible {
+      color: #8f1f5f;
+      background: linear-gradient(#ffd3e8, #ffa8d1);
+      transform: translateX(6px) rotate(-1deg);
+      outline: none;
+    }
+    .menu a:hover::before { content: "♥"; color: #ee3f94; }
+
+    .sticker-menu {
+      position: absolute;
+      top: 1%; right: 4%;
+      width: 24%;
+      z-index: 5;
+      pointer-events: none;
+      transform: rotate(8deg);
+      filter: drop-shadow(0 3px 3px rgba(238,111,174,.45));
+    }
+
+    .flor { position: absolute; pointer-events: none; opacity: .8; font-size: clamp(1.6rem, 8cqw, 2.8rem); }
+    .flor.a { color: var(--azul); right: 6%; top: 28%; }
+    .flor.b { color: var(--rosa-fuerte); right: 2%; top: 42%; }
+    .flor.c { color: var(--azul); left: 1%; bottom: 33%; }
+
+    .recomendado {
+      position: absolute;
+      left: 3%; right: 3%; bottom: 3%;
+      height: 29%;
+      display: flex;
+      align-items: center;
+      gap: 4%;
+      padding: 3% 5%;
+      background: linear-gradient(#fff, #ffe6f2);
+      border-radius: 22px;
+      border: 3px solid #f7b5d6;
+      box-shadow: 0 4px 10px rgba(238,111,174,.3), inset 0 0 0 3px #fff;
+      color: #a8407e;
+      text-shadow: none;
+    }
+    .recomendado .etiqueta {
+      position: absolute;
+      left: 4%; top: -8%;
+      color: #fff;
+      background: linear-gradient(#ff9ccb, #ee6fae);
+      padding: .15em .8em; border-radius: 99px; white-space: nowrap;
+      box-shadow: 0 2px 0 #fff, 0 3px 6px rgba(238,111,174,.4);
+      font-size: clamp(.8rem, 3.4cqw, 1.1rem);
+      transform: rotate(-4deg);
+    }
+    .recomendado .logo {
+      width: 36%;
+      aspect-ratio: 1;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .recomendado p { font-size: clamp(.9rem, 4cqw, 1.3rem); line-height: 1.4; }
+
+    .contenido { margin-top: 2%; font-size: clamp(1rem, 4.6cqw, 1.5rem); line-height: 1.7; }
+    .contenido h2 { font-weight: 400; color: var(--azul); font-size: 1.3em; margin-bottom: 3%; }
+    
+    .volver {
+      position: absolute;
+      left: 6%; bottom: 3%;
+      z-index: 30;
+      display: inline-block;
+      padding: .35em 1em;
+      border-radius: 99px;
+      background: linear-gradient(#ff9ccb, #ee6fae);
+      color: #fff;
+      border: 2px solid #fff;
+      text-decoration: none;
+      text-shadow: none;
+      font-size: clamp(.85rem, 3.8cqw, 1.1rem);
+      box-shadow: 0 3px 6px rgba(238,111,174,.45);
+      transition: transform .15s, background .15s;
+    }
+    .volver:hover, .volver:focus-visible {
+      background: linear-gradient(#bfe3fa, #8ec9f0);
+      transform: translateY(-2px);
+      outline: none;
+    }
+
+    
+    .vista.reproductor { padding: 0; }
+    .player {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      background: linear-gradient(#fff3f9, #fbcfe5);
+      color: #b83a82;
+      font-family: inherit;
+      text-shadow: none;
+    }
+
+    
+    .p-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 2cqw;
+      padding: 2cqw 2.4cqw;
+      background: linear-gradient(#ff9ccb, #ee5fa6);
+      border-bottom: 1px solid #d94a93;
+      color: #fff;
+    }
+    .p-top-btn {
+      width: 8cqw; height: 6.4cqw; flex-shrink: 0;
+      display: grid; place-items: center;
+      border-radius: 6px; border: 1px solid #fff;
+      background: linear-gradient(#fff, #ffd3e8);
+      color: #c0388a; text-decoration: none; cursor: pointer;
+    }
+    .p-top-btn.texto {
+      width: auto; padding: 0 3cqw;
+      font-size: clamp(.7rem, 3cqw, .9rem); white-space: nowrap;
+    }
+    .p-top-btn.oculto { visibility: hidden; }
+    .p-top-btn svg { width: 45%; height: 45%; fill: currentColor; }
+    .p-info { flex: 1; min-width: 0; text-align: center; line-height: 1.35; }
+    .p-titulo, .p-artista { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .p-titulo { font-size: clamp(.72rem, 3.2cqw, 1rem); color: #fff; }
+    .p-artista { font-size: clamp(.68rem, 3cqw, .95rem); color: #ffe6f2; }
+
+  
+    .p-tiempo {
+      display: flex; align-items: center; gap: 2cqw;
+      padding: 2cqw 3cqw;
+      font-size: clamp(.55rem, 2.4cqw, .8rem);
+      color: #d0609f;
+    }
+    .p-tiempo span { min-width: 7cqw; }
+    .p-tiempo span:last-child { text-align: right; }
+
+   
+    .p-rango {
+      -webkit-appearance: none; appearance: none;
+      flex: 1; width: 100%; height: 1.8cqw; min-height: 7px;
+      border-radius: 99px; outline: none; cursor: pointer;
+      background: linear-gradient(to right, #ee6fae var(--v, 0%), #fbd0e4 var(--v, 0%));
+      box-shadow: inset 0 1px 3px rgba(238,111,174,.45);
+    }
+    .p-rango::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 3.6cqw; height: 3.6cqw; min-width: 14px; min-height: 14px;
+      border-radius: 50%; border: 2px solid #ee6fae;
+      background: radial-gradient(#fff, #ffe0ef);
+      box-shadow: 0 1px 3px rgba(0,0,0,.45);
+    }
+    .p-rango::-moz-range-thumb {
+      width: 3.6cqw; height: 3.6cqw; min-width: 14px; min-height: 14px;
+      border-radius: 50%; border: 2px solid #ee6fae;
+      background: radial-gradient(#fff, #ffe0ef);
+      box-shadow: 0 1px 3px rgba(0,0,0,.45);
+    }
+    .p-rango::-moz-range-track { background: transparent; }
+    .p-rango.vol { height: 2.4cqw; min-height: 9px; }
+    .p-rango.vol::-webkit-slider-thumb { width: 6cqw; height: 7cqw; min-width: 22px; min-height: 26px; border-radius: 6px; }
+    .p-rango.vol::-moz-range-thumb { width: 6cqw; height: 7cqw; min-width: 22px; min-height: 26px; border-radius: 6px; }
+
+   
+    .p-escenario { position: relative; flex: 1; min-height: 0; container-type: size; }
+    .cuadro {
+      position: absolute; left: 50%; top: 50%;
+      width: min(100cqw, 100cqh); height: min(100cqw, 100cqh);
+      transform: translate(-50%, -50%);
+    }
+    .plato {
+      position: absolute; left: 2%; top: 12%; width: 84%; height: 84%;
+      padding: 2.4%; border-radius: 50%;
+      background: linear-gradient(#fff, #f9c6de);
+      box-shadow: 0 4px 10px rgba(238,111,174,.45), inset 0 0 0 2px #fff;
+    }
+    .vinilo {
+      position: relative; width: 100%; height: 100%; border-radius: 50%;
+      background: linear-gradient(135deg, #ff9ccb, #ee6fae);
+      box-shadow: 0 0 0 2px #fff;
+      animation: girar 4s linear infinite; animation-play-state: paused;
+    }
+    .sonando .vinilo { animation-play-state: running; }
+    @keyframes girar { to { transform: rotate(360deg); } }
+
+    .brillo {
+      position: absolute; inset: 2.4%; border-radius: 50%; pointer-events: none;
+      background: conic-gradient(from 30deg, transparent 0 12%, rgba(255,255,255,.13) 18%, transparent 27% 62%, rgba(255,255,255,.1) 68%, transparent 77%);
+    }
+
+  
+    .vinilo .etiqueta {
+      position: absolute; inset: 0;
+      border-radius: 50%; overflow: hidden;
+      background: linear-gradient(135deg, #ff9ccb, #ee6fae);
+    }
+    .vinilo .etiqueta img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .eje {
+      position: absolute; left: 50%; top: 50%; width: 5%; height: 5%;
+      transform: translate(-50%, -50%); border-radius: 50%;
+      background: radial-gradient(#fff, #f6a9cf);
+      border: 2px solid #ee6fae; z-index: 2;
+    }
+
+    .brazo {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; overflow: visible;
+      filter: drop-shadow(0 2px 2px rgba(0,0,0,.35));
+    }
+    .aguja {
+      transform-box: view-box; transform-origin: 90px 14px;
+      transform: rotate(-22deg);
+      transition: transform .9s ease;
+    }
+    .sonando .aguja { transform: rotate(var(--ang, 0deg)); }
+
+    .p-lista-btn {
+      position: absolute; left: 3%; top: 3%; z-index: 4;
+      width: clamp(26px, 8cqw, 38px); height: clamp(26px, 8cqw, 38px);
+      border: none; border-radius: 50%; cursor: pointer;
+      background: linear-gradient(#ff9ccb, #ee6fae); color: #fff;
+      display: grid; place-items: center;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,.2);
+    }
+    .p-lista-btn svg { width: 50%; height: 50%; fill: currentColor; }
+
+    .p-lista {
+      display: none; position: absolute; inset: 0; z-index: 6;
+      overflow-y: auto; padding: 8px 0;
+      background: rgba(255,240,247,.97);
+    }
+    .p-lista.abierta { display: block; }
+    .p-lista button {
+      display: block; width: 100%; padding: 10px 16px; border: 0; background: none;
+      text-align: left; font: inherit; font-size: .9rem; color: #b83a82; cursor: pointer;
+      border-bottom: 1px solid #f7c9df;
+    }
+    .p-lista button small { display: block; color: #e58fbd; font-size: .75rem; }
+    .p-lista button.actual { background: #fff; color: #ee3f94; font-weight: 600; }
+
+    .p-controles {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.5cqw 4cqw;
+    }
+    .c {
+      border: none; cursor: pointer; border-radius: 50%; color: #d24b96;
+      display: grid; place-items: center;
+      width: 8.8cqw; height: 8.8cqw; min-width: 36px; min-height: 36px;
+      background: linear-gradient(#fff, #ffd3e8);
+      box-shadow: 0 2px 5px rgba(238,111,174,.55), inset 0 1px 0 #fff;
+    }
+    .c:active { transform: translateY(1px); }
+    .c svg { width: 48%; height: 48%; fill: currentColor; }
+    .c.grande { width: 12.5cqw; height: 12.5cqw; min-width: 50px; min-height: 50px; }
+    .c.mini { width: 7cqw; height: 7cqw; min-width: 30px; min-height: 30px; background: transparent; box-shadow: none; color: #eaa3cb; }
+    .c.mini.on { color: #c0388a; background: rgba(255,255,255,.75); box-shadow: inset 0 1px 3px rgba(0,0,0,.25); }
+    #icoPausa { display: none; }
+    .sonando #icoPlay { display: none; }
+    .sonando #icoPausa { display: block; }
+
+   
+    .p-volumen { padding: 2cqw 3.5cqw 3.5cqw; display: flex; }
+
+    .letter-wrap {
+      position: relative;
+      width: 100%;
+      margin-top: 2%;
+    }
+    .corazon {
+      position: relative;
+      width: 106%;
+      margin: 0 -3% auto;
+      aspect-ratio: 100 / 90;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,.3));
+    }
+    .corazon svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .carta {
+      position: absolute;
+      left: 19%; right: 19%; top: 27%; bottom: 25%;
+      overflow-y: auto;
+      padding: 2px 4px;
+      color: #b83a82;
+      text-shadow: none;
+      text-align: center;
+      font-size: clamp(.8rem, 3.5cqw, 1.15rem);
+      line-height: 1.35;
+      outline: none;
+      word-break: break-word;
+      scrollbar-width: none;
+    }
+    .carta::-webkit-scrollbar { display: none; }
+    .carta:empty::before {
+      content: attr(data-placeholder);
+      color: #e8a3c8;
+      pointer-events: none;
+    }
+
+   
+    .sticker {
+      position: absolute;
+      top: 34%;
+      width: 30%;
+      aspect-ratio: 1;
+      z-index: 3;
+      display: grid; place-items: center;
+      border: 3px dashed var(--rosa-fuerte);
+      border-radius: 50%;
+      color: var(--rosa-fuerte);
+      font-size: clamp(.6rem, 2.6cqw, .85rem);
+      text-align: center;
+      line-height: 1.1;
+    }
+    .sticker.izq { left: -10%; transform: rotate(-8deg); }
+    .sticker.der { right: -10%; transform: rotate(8deg); }
+    .sticker img {
+      position: absolute; inset: -6%;
+      width: 112%; height: 112%;
+      object-fit: contain;
+      filter: drop-shadow(0 3px 3px rgba(0,0,0,.35));
+    }
+    .sticker.lleno { border-color: transparent; }
+    .sticker.lleno span { display: none; }
+
+    .vista.timer .volver { top: 3%; bottom: auto; left: 6%; }
+    .timer-wrap {
+      position: absolute;
+      left: 6%; right: 6%; top: 13%; bottom: 4%;
+      display: flex; flex-direction: column; gap: 4%;
+    }
+    .gif-marco {
+      position: relative;
+      flex: 1; min-height: 0;
+      display: grid; place-items: center;
+      background: transparent;     
+      border: none;
+      box-shadow: none;
+      overflow: visible;
+      color: var(--rosa-fuerte); text-shadow: none; text-align: center;
+      font-size: clamp(1.2rem, 6cqw, 1.8rem);
+      line-height: 1.2;
+      outline: none;
+    }
+    .gif-marco.lleno { cursor: default; }
+    .gif-marco:not(.lleno) { border: 3px dashed var(--rosa-fuerte); border-radius: 18px; }
+    .gif-marco small { display: block; font-size: .5em; margin-top: 4px; }
+    .gif-marco img {
+      display: none;
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: contain;          
+      image-rendering: auto;
+    }
+    .gif-marco.lleno img { display: block; }
+    .gif-marco.lleno .vacio { display: none; }
+
+    .contador {
+      flex-shrink: 0;
+      text-align: center;
+      padding: 3% 4%;
+      background: linear-gradient(#fff, #ffe6f2);
+      border: 3px solid #f7b5d6;
+      box-shadow: 0 4px 10px rgba(238,111,174,.3), inset 0 0 0 3px #fff;
+      border-radius: 22px;
+      color: #b83a82; text-shadow: none;
+    }
+    .contador .etq { font-size: clamp(.95rem, 4.6cqw, 1.4rem); color: #e86fb0; }
+    .contador .num {
+      font-size: clamp(1.7rem, 9.5cqw, 3rem);
+      font-weight: 500;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+      word-break: break-all;
+    }
+    .contador .desde { font-size: clamp(.6rem, 2.7cqw, .85rem); color: #e08fb9; }
+
+    .png { position: absolute; pointer-events: none; z-index: 5; }
+    .png.arriba-der { right: -1%; top: -1%; width: 36%; }
+    .png.abajo-izq { left: 6%; bottom: -2%; width: 22%; }
+  </style>
+</head>
+<body>
+
+  <main class="sign">
+    
+    <div class="poste izq"></div>
+    <div class="poste der"></div>
+    <div class="travesano arriba"></div>
+    <div class="travesano abajo"></div>
+
+    <div class="board">
+
+      
+      <section class="vista activa" id="inicio">
+        <h1 class="titulo">Menu</h1>
+        <img class="sticker-menu" src="sticker-menu.png" alt="" onerror="this.style.display='none'">
+        <div class="linea"></div>
+
+      
+        <ul class="menu">
+          <li><a href="#playlist">Playlist</a></li>
+          <li><a href="#letter">Letter</a></li>
+          <li><a href="#timer">Timer</a></li>
+        </ul>
+
+        <span class="flor a">✿</span>
+        <span class="flor b">✿</span>
+        <span class="flor c">✿</span>
+
+        <div class="recomendado">
+          <span class="etiqueta">★ Welcome!</span>
+          <img class="logo" src="img/logo.png" alt="" onerror="this.style.visibility='hidden'">
+          <p>Hice este pequeño rincón para recordarte lo mucho que te amo :3.</p>
+        </div>
+      </section>
+
+    
+      <section class="vista reproductor" id="playlist">
+        <div class="player" id="reproductor">
+
+         
+          <header class="p-top">
+            <a class="p-top-btn texto" href="#inicio" aria-label="Volver al menú">♡ Menú</a>
+            <div class="p-info">
+              <div class="p-titulo" id="titulo">Título</div>
+              <div class="p-artista" id="artista">Artista</div>
+            </div>
+            <span class="p-top-btn texto oculto" aria-hidden="true">♡ Menú</span>
+          </header>
+
+          
+          <div class="p-tiempo">
+            <span id="tIzq">0:00</span>
+            <input class="p-rango" id="progreso" type="range" min="0" max="1000" value="0" aria-label="Progreso">
+            <span id="tDer">-0:00</span>
+          </div>
+
+        
+          <div class="p-escenario">
+            <button class="p-lista-btn" id="btnLista" aria-label="Ver lista de canciones">
+              <svg viewBox="0 0 20 20"><path d="M3 5h14v2H3zM3 9h14v2H3zM3 13h9v2H3z"/></svg>
+            </button>
+
+            <div class="cuadro">
+              <div class="plato">
+                <div class="vinilo">
+                  
+                  <div class="etiqueta">
+                    <img id="portada" src="img/disco.png" alt="" onerror="this.style.visibility='hidden'">
+                  </div>
+                </div>
+                <div class="brillo"></div>
+                <div class="eje"></div>
+              </div>
+
+              
+              <svg class="brazo" viewBox="0 0 100 100" aria-hidden="true">
+                <g class="aguja">
+                  <path d="M90 14 C90 44 86 58 80 66 L63 79" fill="none" stroke="#f08fbd" stroke-width="2.4" stroke-linecap="round"/>
+                  <path d="M90 14 C90 44 86 58 80 66 L63 79" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round"/>
+                  <rect x="62" y="76.5" width="11" height="5.5" rx="1.5" fill="#fff" stroke="#ee6fae" stroke-width=".6" transform="rotate(142 62 79)"/>
+                </g>
+                <circle cx="90" cy="14" r="7" fill="#fbd0e4" stroke="#ee6fae" stroke-width=".8"/>
+                <circle cx="90" cy="14" r="4.8" fill="#fff" stroke="#f6a9cf" stroke-width=".6"/>
+              </svg>
+            </div>
+
+            
+            <div class="p-lista" id="lista"></div>
+          </div>
+
+          
+          <div class="p-controles">
+            <button class="c mini" id="btnRepetir" aria-label="Repetir">
+              <svg viewBox="0 0 20 20"><path d="M3 9V8a3 3 0 0 1 3-3h8v-2l4 3-4 3V7H6a1 1 0 0 0-1 1v1zM17 11v1a3 3 0 0 1-3 3H6v2l-4-3 4-3v2h8a1 1 0 0 0 1-1v-1z"/></svg>
+            </button>
+            <button class="c" id="btnAnterior" aria-label="Anterior">
+              <svg viewBox="0 0 20 20"><path d="M11 5v10L4 10zM19 5v10l-7-5z"/></svg>
+            </button>
+            <button class="c grande" id="btnPlay" aria-label="Reproducir / pausar">
+              <svg id="icoPlay" viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z"/></svg>
+              <svg id="icoPausa" viewBox="0 0 20 20"><path d="M5 3h4v14H5zM11 3h4v14h-4z"/></svg>
+            </button>
+            <button class="c" id="btnSiguiente" aria-label="Siguiente">
+              <svg viewBox="0 0 20 20"><path d="M9 5v10l7-5zM1 5v10l7-5z"/></svg>
+            </button>
+            <button class="c mini" id="btnAleatorio" aria-label="Aleatorio">
+              <svg viewBox="0 0 20 20"><path d="M2 5h3.5c2 0 3 1 4 3l1 2c1 2 2 3 4 3H15v2l3-3-3-3v2h-1.5c-1 0-1.6-.6-2.4-2l-1-2C9.800 5.800 8.200 4 5.500 4H2zM2 14h3.5c1.300 0 2.200-.4 3-1.300l-1.100-1.900c-.4.700-1 1.200-1.900 1.200H2zM12 6.300l1 1.700c.4-.7.900-1 1.700-1H15v2l3-3-3-3v2h-.3c-1.200 0-2.100.6-2.700 1.300z"/></svg>
+            </button>
+          </div>
+
+         
+          <div class="p-volumen">
+            <input class="p-rango vol" id="volumen" type="range" min="0" max="100" value="80" aria-label="Volumen">
+          </div>
+
+          <audio id="audio" preload="metadata"></audio>
+        </div>
+      </section>
+
+     
+      <section class="vista letter" id="letter">
+        <h1 class="titulo">Letter</h1>
+        <div class="linea"></div>
+
+        <div class="letter-wrap">
+         
+          <div class="sticker izq" id="stickerIzq">
+            <span>sticker</span>
+            <img src="img/sticker-izquierdo.png" alt="" onload="this.parentNode.classList.add('lleno')" onerror="this.style.display='none'">
+          </div>
+
+          
+          <div class="corazon">
+            <svg viewBox="0 0 100 90" aria-hidden="true">
+              <defs>
+                <path id="formaCorazon" d="M50 85 C10 55 2 35 2 22 C2 10 12 3 24 3 C36 3 46 10 50 20 C54 10 64 3 76 3 C88 3 98 10 98 22 C98 35 90 55 50 85 Z"/>
+              </defs>
+              
+              <use href="#formaCorazon" fill="#f5c2e7" stroke="#f5c2e7" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="0 4.6"/>
+              <use href="#formaCorazon" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 4.6" stroke-dashoffset="2.3" transform="translate(50 45) scale(.95) translate(-50 -45)"/>
+              <!-- Papel de la carta -->
+              <use href="#formaCorazon" fill="#fff" transform="translate(50 45) scale(.9) translate(-50 -45)"/>
+              <!-- Costura punteada -->
+              <use href="#formaCorazon" fill="none" stroke="#e9a3cf" stroke-width=".8" stroke-dasharray="2.5 2" transform="translate(50 45) scale(.84) translate(-50 -45)"/>
+            </svg>
+            <div class="carta" id="carta" contenteditable="true" spellcheck="false" data-placeholder="
+           ­ 
+           Estos dos años junto a ti han sido los mejores de mi vida, y serán más. Gracias por estar un día más junto a mí. ♡"></div>
+          </div>
+
+        
+          <div class="sticker der" id="stickerDer">
+            <span>sticker</span>
+            <img src="img/sticker-derecho.png" alt="" onload="this.parentNode.classList.add('lleno')" onerror="this.style.display='none'">
+          </div>
+        </div>
+
+        <a class="volver" href="#inicio">♡ Volver al menú</a>
+      </section>
+
+      <!-- ===== TIMER ===== -->
+      <section class="vista timer" id="timer">
+        <a class="volver" href="#inicio">♡ Volver al menú</a>
+
+        <div class="timer-wrap">
+         
+          <div class="gif-marco" id="gifMarco">
+            <span class="vacio">tu GIF</span>
+            <img id="gifImg" src="timer.gif" alt="" onload="this.parentNode.classList.add('lleno')" onerror="this.removeAttribute('src')">
+          </div>
+
+          <div class="contador">
+            <div class="etq">Segundos a tu lado</div>
+            <div class="num" id="segundos">0</div>
+            <div class="desde">desde el 12 de diciembre de 2024, 12:00 pm</div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+   
+    <img class="png arriba-der" src="img/esquina-superior-derecha.png" alt="" onerror="this.style.visibility='hidden'">
+    <img class="png abajo-izq" src="img/esquina-inferior-izquierda.png" alt="" onerror="this.style.visibility='hidden'">
+  </main>
+
+  <script>
+  
+    function mostrar() {
+      var id = location.hash.slice(1) || "inicio";
+      var vistas = document.querySelectorAll(".vista");
+      var existe = document.getElementById(id);
+      vistas.forEach(function (v) {
+        v.classList.toggle("activa", v.id === (existe ? id : "inicio"));
+      });
+    }
+    window.addEventListener("hashchange", mostrar);
+    mostrar();
+
+
+    var PLAYLIST = [
+      { titulo: "Hoshi yori Saki ni Mitsukete Ageru ", artista: "Hiroko Moriguchi", audio: "audio/song1.mp3", portada: "img/disco.png",   duracion: 200 },
+      { titulo: "Kiss My Lips", artista: "Bon Voyage", audio: "audio/song2.mp3", portada: "img/disco 2.jpg", duracion: 185 },
+      { titulo: "I'll Catch You", artista: "The Get Up Kids", audio: "audio/song3.mp3", portada: "img/disco 3.jpg", duracion: 230 },
+      { titulo: "Fade Into You", artista: "Mazzy Star", audio: "audio/song4.mp3", portada: "img/disco 4.jpg", duracion: 210 },
+      { titulo: "接吻", artista: "Original Love", audio: "audio/song5.mp3", portada: "img/disco 5.jpg", duracion: 195 }
+    ];
+
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var player = $("reproductor"), audio = $("audio");
+      var progreso = $("progreso"), volumen = $("volumen"), lista = $("lista");
+      var i = 0, sonando = false, demo = false, tDemo = 0, reloj = null;
+      var aleatorio = false, repetir = false, arrastrando = false;
+
+      function fmt(s) {
+        s = Math.max(0, Math.floor(s || 0));
+        return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+      }
+      function dur() {
+        if (demo) return PLAYLIST[i].duracion || 200;
+        var d = audio.duration;
+        return (isFinite(d) && d > 0) ? d : (PLAYLIST[i].duracion || 0);
+      }
+      function tiempo() { return demo ? tDemo : audio.currentTime; }
+      function ir(s) { if (demo) tDemo = s; else audio.currentTime = s; pintar(); }
+
+      function pintar() {
+        var d = dur(), t = tiempo(), p = d ? Math.min(t / d, 1) : 0;
+        if (!arrastrando) progreso.value = p * 1000;
+        progreso.style.setProperty("--v", p * 100 + "%");
+        $("tIzq").textContent = fmt(t);
+        $("tDer").textContent = "-" + fmt(d - t);
+        player.style.setProperty("--ang", p * 8 + "deg");
+      }
+
+      function detenerReloj() { clearInterval(reloj); reloj = null; }
+      function iniciarReloj() {
+        detenerReloj();
+        reloj = setInterval(function () {
+          if (!sonando) return;
+          tDemo += 0.25;
+          if (tDemo >= dur()) { terminar(); return; }
+          pintar();
+        }, 250);
+      }
+
+      function cargar(n) {
+        i = n;
+        var t = PLAYLIST[i];
+        $("titulo").textContent = t.titulo;
+        $("artista").textContent = t.artista;
+        var img = $("portada");
+        img.src = t.portada || "img/disco.png";
+        img.style.visibility = "visible";
+        tDemo = 0;
+        demo = !t.audio;
+        if (t.audio) audio.src = t.audio; else audio.removeAttribute("src");
+        marcarLista();
+        pintar();
+      }
+
+      function reproducir() {
+        sonando = true;
+        player.classList.add("sonando");
+        if (demo) { iniciarReloj(); return; }
+        var r = audio.play();
+        if (r && r.catch) r.catch(function (err) {
+          if (err && err.name === "AbortError") return;
+          if (err && err.name === "NotAllowedError") { pausar(); return; }
+          demo = true; iniciarReloj();
+        });
+      }
+      function pausar() {
+        sonando = false;
+        player.classList.remove("sonando");
+        audio.pause();
+        detenerReloj();
+      }
+
+      function siguiente() {
+        var n = PLAYLIST.length;
+        var nuevo = aleatorio && n > 1 ? (i + 1 + Math.floor(Math.random() * (n - 1))) % n : (i + 1) % n;
+        var estabaSonando = sonando;
+        cargar(nuevo);
+        if (estabaSonando) reproducir();
+      }
+      function anterior() {
+        if (tiempo() > 3) { ir(0); return; }
+        var estabaSonando = sonando;
+        cargar((i - 1 + PLAYLIST.length) % PLAYLIST.length);
+        if (estabaSonando) reproducir();
+      }
+      function terminar() {
+        if (repetir) { ir(0); if (demo) iniciarReloj(); else audio.play(); }
+        else siguiente();
+      }
+
+      
+      function marcarLista() {
+        var bs = lista.querySelectorAll("button");
+        for (var k = 0; k < bs.length; k++) bs[k].classList.toggle("actual", k === i);
+      }
+      PLAYLIST.forEach(function (t, n) {
+        var b = document.createElement("button");
+        b.innerHTML = "";
+        b.appendChild(document.createTextNode(t.titulo));
+        var s = document.createElement("small");
+        s.textContent = t.artista;
+        b.appendChild(s);
+        b.addEventListener("click", function () {
+          cargar(n); reproducir(); lista.classList.remove("abierta");
+        });
+        lista.appendChild(b);
+      });
+
+     
+      $("btnPlay").addEventListener("click", function () { sonando ? pausar() : reproducir(); });
+      $("btnSiguiente").addEventListener("click", siguiente);
+      $("btnAnterior").addEventListener("click", anterior);
+      $("btnAleatorio").addEventListener("click", function () { aleatorio = !aleatorio; this.classList.toggle("on", aleatorio); });
+      $("btnRepetir").addEventListener("click", function () { repetir = !repetir; this.classList.toggle("on", repetir); });
+      $("btnLista").addEventListener("click", function () { lista.classList.toggle("abierta"); });
+
+      function soltar() { arrastrando = false; }
+      progreso.addEventListener("pointerdown", function () { arrastrando = true; });
+      window.addEventListener("pointerup", soltar);
+      window.addEventListener("pointercancel", soltar);
+      progreso.addEventListener("change", soltar);
+      progreso.addEventListener("input", function () {
+        var d = dur();
+        if (d) ir(progreso.value / 1000 * d);
+      });
+
+      volumen.addEventListener("input", function () {
+        audio.volume = volumen.value / 100;
+        volumen.style.setProperty("--v", volumen.value + "%");
+      });
+      audio.volume = 0.8;
+      volumen.style.setProperty("--v", "80%");
+
+      audio.addEventListener("timeupdate", pintar);
+      audio.addEventListener("loadedmetadata", pintar);
+      audio.addEventListener("ended", terminar);
+      audio.addEventListener("durationchange", pintar);
+      
+      audio.addEventListener("playing", function () {
+        demo = false; detenerReloj();
+        sonando = true; player.classList.add("sonando");
+        pintar();
+      });
+  
+      audio.addEventListener("error", function () {
+        if (!audio.getAttribute("src")) return;
+        demo = true;
+        if (sonando) iniciarReloj();
+        pintar();
+      });
+
+      
+      window.addEventListener("hashchange", function () {
+        if (location.hash !== "#playlist") pausar();
+      });
+
+      cargar(0);
+    })();
+
+ 
+    (function () {
+      var carta = document.getElementById("carta");
+      try { var g = localStorage.getItem("carta-texto"); if (g) carta.textContent = g; } catch (e) {}
+      carta.addEventListener("input", function () {
+        try { localStorage.setItem("carta-texto", carta.textContent); } catch (e) {}
+      });
+     
+      carta.addEventListener("paste", function (ev) {
+        ev.preventDefault();
+        var t = (ev.clipboardData || window.clipboardData).getData("text");
+        document.execCommand("insertText", false, t);
+      });
+    })();
+
+    (function () {
+      var INICIO = new Date("2024-12-12T12:00:00-05:00").getTime();
+      var num = document.getElementById("segundos");
+      function tick() {
+        var s = Math.max(0, Math.floor((Date.now() - INICIO) / 1000));
+        num.textContent = s.toLocaleString("es-CO");
+      }
+      tick();
+      setInterval(tick, 200);
+    })();
+  </script>
+</body>
+</html>
